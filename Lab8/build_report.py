@@ -306,8 +306,8 @@ def build(nb_path, out_path, pi_path=None):
     if misc.get("tflite_acc") is not None:
         dep.append(f"轉換後先在 Colab 用 TFLite interpreter 驗證前 {misc['tflite_n']:,} 張測試圖，"
                    f"準確率 {pct(misc['tflite_acc'])}，與 Keras 模型一致，確認轉換沒有損失精度。")
-    dep.append("模型輸入維持 (1, 28, 28, 1) float32，與 predict.py 的前處理輸出相符，不需修改樹莓派端程式。")
-    dep.append("在樹莓派上以小畫家手寫數字存成 image.jpg，執行 python predict.py，結果如下圖。")
+    dep.append("模型輸入維持 (1, 28, 28, 1) float32，與 Lab8 predict.py 的前處理輸出相符，不需修改樹莓派端程式。")
+    dep.append("在樹莓派上以小畫家手寫數字存成 image.jpg，執行 python 「Lab8 predict.py」，結果如下圖。")
     story += bullets(dep)
     story.append(Spacer(1, 4))
     if pi_path:
