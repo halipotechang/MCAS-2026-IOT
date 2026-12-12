@@ -14,7 +14,7 @@ import time
 import cv2
 import requests
 
-PI_IP = "raspberrypi.local"  # 樹莓派的 mDNS 名稱（同 ~/.ssh/config）；連不到就改成 hostname -I 查到的 IP
+PI_IP = os.environ.get("PI_IP", "raspberrypi.local")  # 連不到（mDNS 解析成 IPv6）就用 PI_IP=樹莓派 IPv4 python client.py
 URL = f"http://{PI_IP}:5000/detect"
 
 # Windows 用 DirectShow 開鏡頭比較快

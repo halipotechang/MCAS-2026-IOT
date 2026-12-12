@@ -50,7 +50,7 @@
    ```bash
    cd ~/Documents/NCKU/MCAS-2026-IOT
    source venv/bin/activate
-   python Lab9/client.py
+   PI_IP=172.20.10.2 python Lab9/client.py   # raspberrypi.local 會走 IPv6 連不上，改用 IPv4（樹莓派 hostname -I 查）
    ```
 
    > 第一次執行 macOS 會詢問「終端機想要使用相機」→ 允許。若沒跳出來：系統設定 → 隱私權與安全性 → 相機 → 打開終端機（或 VS Code），然後重開終端機。
