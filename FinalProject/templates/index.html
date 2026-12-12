@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>駕駛專注度監測</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-level="0">
+<div id="flash"></div>
+
+<header>
+  <h1>駕駛專注度監測</h1>
+  <div class="stats">
+    <span id="conn" class="pill off">未連線</span>
+    <span class="pill"><b id="fps">–</b> FPS</span>
+    <span class="pill">處理 <b id="proc">–</b> ms</span>
+    <span class="pill">RTT <b id="rtt">–</b> ms</span>
+    <span class="pill" id="clahe" hidden>CLAHE</span>
+  </div>
+</header>
+
+<div id="banner">⚠ 偵測到疲勞跡象 <span id="banner-reason"></span></div>
+
+<main>
+  <section class="left">
+    <div id="status-card">
+      <div class="lvl-label">疲勞等級</div>
+      <div id="level-name">正常</div>
+      <div id="reason">&nbsp;</div>
+      <div id="closed-big"><span id="closed-s">0.0</span> 秒閉眼</div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><div class="k">EAR</div><div class="v" id="ear">–</div><div class="s">門檻 <span id="thr">–</span></div></div>
+      <div class="tile"><div class="k">MAR</div><div class="v" id="mar">–</div><div class="s">哈欠 &gt; {{ cfg.mar_threshold }}</div></div>
+      <div class="tile"><div class="k">PERCLOS (60 s)</div><div class="v" id="perclos">–</div><div class="s">注意 &gt; {{ (cfg.perclos_threshold*100)|int }}%</div></div>
+      <div class="tile"><div class="k">眨眼 / 哈欠</div><div class="v"><span id="blinks">0</span> / <span id="yawns">0</span></div><div class="s">近 1 分鐘哈欠 <span id="yawns-recent">0</span></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">EAR 即時曲線（近 20 秒）<span class="legend"><i class="l-ear"></i>EAR <i class="l-thr"></i>閉眼門檻</span></div>
+      <canvas id="chart" height="180"></canvas>
+    </div>
+
+    <div class="controls">
+      <button id="start" class="primary">▶ 啟動監測（解鎖警報音）</button>
+      <button id="calib">重新校正（睜眼注視 5 秒）</button>
+      <button id="test">測試模式</button>
+      <label class="vol">音量 <input id="volume" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+    </div>
+    <div id="calib-bar" hidden><div id="calib-fill"></div><span>校正中：請睜眼注視鏡頭…</span></div>
+  </section>
+
+  <section class="right">
+    {% if preview %}
+    <div class="card video"><img id="video" src="{{ url_for('video_feed') }}" alt="即時畫面"></div>
+    {% endif %}
+    <div class="card">
+      <div class="card-h">警報紀錄</div>
+      <table id="log"><thead><tr><th>時間</th><th>等級</th><th>持續</th><th>原因</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card small" id="latency-card">
+      <div class="card-h">警報延遲（處理 + RTT/2）</div>
+      <div id="latency">尚無資料</div>
+    </div>
+  </section>
+</main>
+
+<div id="danger">
+  <div>請立即停車休息</div>
+  <small id="danger-reason"></small>
+</div>
+<div id="disconnected">⚠ 連線中斷<small>請確認與樹莓派在同一網路</small></div>
+<div id="prompt" hidden><div id="prompt-text"></div><small id="prompt-sub"></small></div>
+
+<script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

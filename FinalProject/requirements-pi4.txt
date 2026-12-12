@@ -1,0 +1,7 @@
+# Raspberry Pi 4 專用（BCM2711 沒有 ARMv8 AES 指令，MediaPipe 1.x 會 FATAL ERROR）
+# 需 Python 3.12：uv python install 3.12 && uv venv -p 3.12 ~/dms-venv
+mediapipe==0.10.18
+opencv-python-headless
+flask>=3.0
+flask-socketio>=5.3
+simple-websocket

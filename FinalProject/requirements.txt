@@ -1,0 +1,10 @@
+# 在 macOS (Python 3.14) 與 MediaPipe 1.4.0 上測試過
+# 樹莓派需 64-bit Raspberry Pi OS（MediaPipe 只提供 aarch64 wheel）
+mediapipe>=1.4.0
+opencv-python-headless>=4.9
+numpy
+flask>=3.0
+flask-socketio>=5.3
+simple-websocket          # threading 模式下提供 WebSocket 傳輸
+# 只有在筆電上跑 evaluate.py --plot 才需要：
+# matplotlib

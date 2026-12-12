@@ -1,0 +1,11 @@
+# 執行紀錄（不上傳）
+logs/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+# 影片與私密設定
+*.mov
+*.mp4
+.env

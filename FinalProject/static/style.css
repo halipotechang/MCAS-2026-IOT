@@ -1,0 +1,91 @@
+:root {
+  --bg: #0f1419; --panel: #182029; --line: #26313d; --text: #e6edf3; --muted: #8b98a5;
+  --ok: #3fb950; --warn: #d29922; --alert: #f85149; --accent: #58a6ff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px;
+  border-bottom: 1px solid var(--line); flex-wrap: wrap; gap: 8px; }
+h1 { font-size: 20px; margin: 0; font-weight: 600; }
+.stats { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+  font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pill b { color: var(--text); font-weight: 600; }
+.pill.on { color: var(--ok); border-color: var(--ok); }
+.pill.off { color: var(--alert); border-color: var(--alert); }
+
+main { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; padding: 20px 24px; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+.card-h { font-size: 13px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+.legend i { display: inline-block; width: 14px; height: 3px; margin: 0 4px 3px 10px; vertical-align: middle; }
+.l-ear { background: var(--accent); } .l-thr { background: var(--alert); }
+canvas { width: 100%; display: block; }
+
+#status-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px;
+  margin-bottom: 16px; border-left: 8px solid var(--ok); }
+.lvl-label { color: var(--muted); font-size: 13px; }
+#level-name { font-size: 44px; font-weight: 700; color: var(--ok); line-height: 1.2; }
+#reason { color: var(--muted); min-height: 1.4em; }
+#closed-big { margin-top: 6px; color: var(--muted); }
+#closed-s { font-size: 22px; color: var(--text); font-variant-numeric: tabular-nums; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 600px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.tile .k { font-size: 12px; color: var(--muted); }
+.tile .v { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.tile .s { font-size: 12px; color: var(--muted); }
+
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 16px; font-size: 14px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #0b1a2b; border-color: var(--accent); font-weight: 600; }
+button.active { background: var(--ok); color: #08140b; border-color: var(--ok); }
+.vol { color: var(--muted); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+#calib-bar { position: relative; margin-top: 12px; height: 28px; background: var(--panel); border-radius: 8px;
+  overflow: hidden; border: 1px solid var(--line); }
+#calib-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: rgba(88,166,255,.35); transition: width .2s; }
+#calib-bar span { position: relative; line-height: 28px; padding-left: 12px; font-size: 13px; }
+
+.video img { width: 100%; border-radius: 8px; display: block; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 500; }
+#log tbody { display: block; max-height: 280px; overflow-y: auto; }
+#log thead, #log tbody tr { display: table; width: 100%; table-layout: fixed; }
+.lv1 { color: var(--warn); } .lv2 { color: var(--alert); } .lv3 { color: #fff; background: var(--alert); padding: 1px 6px; border-radius: 4px; }
+.small #latency { font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* ---- 等級 1：黃色橫幅 ---- */
+#banner { display: none; background: var(--warn); color: #1a1300; font-weight: 700; padding: 10px 24px; font-size: 18px; }
+body[data-level="1"] #banner { display: block; }
+body[data-level="1"] #status-card { border-left-color: var(--warn); }
+body[data-level="1"] #level-name { color: var(--warn); }
+
+/* ---- 等級 2：紅框閃爍 ---- */
+#flash { position: fixed; inset: 0; pointer-events: none; border: 0 solid var(--alert); z-index: 50; }
+body[data-level="2"] #flash { border-width: 14px; animation: blink .5s steps(2) infinite; }
+body[data-level="2"] #status-card, body[data-level="3"] #status-card { border-left-color: var(--alert); }
+body[data-level="2"] #level-name { color: var(--alert); }
+@keyframes blink { 50% { border-color: transparent; } }
+
+/* ---- 等級 3：全螢幕紅色閃爍 ---- */
+#danger { display: none; position: fixed; inset: 0; z-index: 60; background: var(--alert); color: #fff;
+  flex-direction: column; align-items: center; justify-content: center; font-size: 9vw; font-weight: 800;
+  animation: flashbg .6s steps(2) infinite; text-align: center; }
+#danger small { font-size: 3vw; font-weight: 500; }
+body[data-level="3"] #danger { display: flex; }
+@keyframes flashbg { 50% { background: #7a0d0d; } }
+
+#disconnected { display: none; position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.85);
+  color: var(--warn); font-size: 48px; font-weight: 700; flex-direction: column; align-items: center; justify-content: center; }
+#disconnected small { font-size: 18px; color: var(--muted); margin-top: 8px; }
+body.disconnected #disconnected { display: flex; }
+
+#prompt { position: fixed; left: 50%; top: 90px; transform: translateX(-50%); z-index: 55; background: rgba(15,20,25,.95);
+  border: 2px solid var(--accent); border-radius: 16px; padding: 18px 40px; text-align: center; }
+#prompt-text { font-size: 40px; font-weight: 700; }
+#prompt small { color: var(--muted); }

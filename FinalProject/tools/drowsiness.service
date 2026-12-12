@@ -1,0 +1,15 @@
+# 開機自動啟動（選用）
+# sudo cp tools/drowsiness.service /etc/systemd/system/
+# sudo systemctl daemon-reload && sudo systemctl enable --now drowsiness
+[Unit]
+Description=Driver Drowsiness Monitor
+After=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/drowsiness_monitor
+ExecStart=/home/pi/dms-venv/bin/python app.py --preview
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
