@@ -25,8 +25,8 @@ from google.genai import errors, types
 # 設定：填入實際接線的腳位（BOARD 編號，同 Lab3）
 # 腳位為 None 時為模擬模式，只印出動作
 # ============================================================
-LED_PIN = None      # 例如 11
-BUZZER_PIN = None   # 例如 12
+LED_PIN = 11        # 實體腳位 11（BCM GPIO17），同 Lab3 SOS 作業
+BUZZER_PIN = 12     # 實體腳位 12（BCM GPIO18）
 MODEL = "gemini-3.5-flash-lite"
 
 SYSTEM_INSTRUCTION = """你是控制樹莓派的助理，用繁體中文簡短回答。
@@ -135,9 +135,43 @@ def get_weather(city: str) -> dict:
     return {"city": place["name"], "temp_c": now["temperature_2m"], "humidity": now["relative_humidity_2m"]}
 
 
+# Lab10-2：新增的工具 —— 用蜂鳴器播放旋律，LED 跟著節拍閃
+NOTES = {"C4": 262, "D4": 294, "E4": 330, "F4": 349, "G4": 392, "A4": 440, "B4": 494,
+         "C5": 523, "D5": 587, "E5": 659, "F5": 698, "G5": 784}
+SONGS = {
+    "小星星": "C4 C4 G4 G4 A4 A4 G4- F4 F4 E4 E4 D4 D4 C4-",
+    "生日快樂": "G4 G4 A4 G4 C5 B4- G4 G4 A4 G4 D5 C5-",
+    "兩隻老虎": "C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4- E4 F4 G4-",
+}
+
+
+def play_melody(song: str) -> dict:
+    """用蜂鳴器播放一首短旋律，LED 會跟著每個音符閃一下。
+    song 只能是以下其中一首：小星星、生日快樂、兩隻老虎。"""
+    if song not in SONGS:
+        log(f"play_melody(song={song!r})  →  沒有這首")
+        return {"error": f"沒有 {song}，可以播放的有：" + "、".join(SONGS)}
+    notes = SONGS[song].split()
+    log(f"play_melody(song={song!r})  →  {len(notes)} 個音")
+    for n in notes:
+        length = 0.6 if n.endswith("-") else 0.3   # 結尾有 - 的音拉長一倍
+        if not SIMULATE:
+            buzzer_pwm.ChangeFrequency(NOTES[n.rstrip("-")])
+            buzzer_pwm.start(50)
+            GPIO.output(LED_PIN, GPIO.HIGH)
+        time.sleep(length)
+        if not SIMULATE:
+            buzzer_pwm.stop()
+            GPIO.output(LED_PIN, GPIO.LOW)
+        time.sleep(0.05)
+    if not SIMULATE:
+        buzzer_pwm.ChangeFrequency(523)   # 換回 beep / morse 用的 523 Hz
+    return {"played": song, "notes": len(notes)}
+
+
 # Lab10-2：新增的工具加入這個清單
 #          控制 GPIO 的程式放在 if not SIMULATE: 裡面（模擬模式時跳過）
-TOOLS = [set_led, beep, morse, get_pi_status, get_weather]
+TOOLS = [set_led, beep, morse, get_pi_status, get_weather, play_melody]
 
 
 # ============================================================
